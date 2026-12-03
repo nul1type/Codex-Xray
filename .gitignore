@@ -1,0 +1,6 @@
+/upstream/
+/deps/
+/dist/
+**/target/
+__pycache__/
+/bridge/go/go.sum
