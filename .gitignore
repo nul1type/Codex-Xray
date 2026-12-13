@@ -1,4 +1,5 @@
 /upstream/
+/upstream-rust-v*/
 /deps/
 /dist/
 **/target/

@@ -86,6 +86,7 @@ class PrepareTest(unittest.TestCase):
                 tomllib.loads(content)
 
         cli = patched["upstream/codex-rs/cli/src/main.rs"]
+        self.assertEqual(cli.count("check_for_update_on_startup=false"), 1)
         self.assertIn("xray_config: Option<PathBuf>", cli)
         self.assertIn("config_overrides: mut root_config_overrides", cli)
         self.assertIn("subcommand,\n        ..\n", cli)

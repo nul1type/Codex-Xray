@@ -203,8 +203,8 @@ def patch_reqwest_connector(source):
     )
 
 
-def apply(project):
-    codex = project / "upstream" / "codex-rs"
+def apply(project, upstream="upstream"):
+    codex = project / upstream / "codex-rs"
     reqwest = project / "deps" / "reqwest-0.12.28"
 
     def workspace(source):
@@ -247,8 +247,17 @@ path = "../../bridge"
     for path, (transform, marker) in changes.items():
         try:
             source = path.read_text()
-            if marker not in source:
-                outputs[path] = transform(source)
+            result = source if marker in source else transform(source)
+            # Also migrate checkouts prepared before the update override existed.
+            if transform is patch_cli and "check_for_update_on_startup=false" not in result:
+                anchor = "    // Retain the launch target through TUI exit"
+                result = replace(
+                    result, anchor,
+                    '    root_config_overrides.raw_overrides.push("check_for_update_on_startup=false".to_string());\n'
+                    + anchor,
+                )
+            if result != source:
+                outputs[path] = result
         except (OSError, ValueError) as error:
             raise ValueError(f"{path}: {error}") from error
     for path, result in outputs.items():
@@ -257,6 +266,6 @@ path = "../../bridge"
 
 if __name__ == "__main__":
     try:
-        apply(Path(__file__).resolve().parent)
+        apply(Path(__file__).resolve().parent, *sys.argv[1:])
     except ValueError as error:
         sys.exit(str(error))
